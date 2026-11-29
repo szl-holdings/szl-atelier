@@ -32,6 +32,9 @@ class KernelCardReviewTests(unittest.TestCase):
                 destination = self.root / path
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / path, destination)
+        correction = Path("cards/reviews/2026-11-29/citation-correction.json")
+        (self.root / correction).parent.mkdir(parents=True)
+        shutil.copyfile(ROOT / correction, self.root / correction)
         self.manifest = self.root / "review.json"
 
     def validate(self, parents=None):
@@ -67,6 +70,23 @@ class KernelCardReviewTests(unittest.TestCase):
         (self.root / row["card"]["path"]).write_text("changed", encoding="utf-8")
         with self.assertRaisesRegex(review_module.ReviewError, "digest mismatch"):
             self.validate()
+
+    def test_original_card_digest_is_still_bound(self):
+        self.review["artifacts"][0]["card"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(review_module.ReviewError, "Historical card digest mismatch"):
+            self.validate()
+
+    def test_citation_update_accounts_for_every_changed_byte(self):
+        prior_tag = b"\n- doi:10.5281/zenodo.24239896\n"  # historical vsp-otel tag
+        thesis_tag = b"\n- doi:10.5281/zenodo.19944926\n"
+        note = b"The DOI tag identifies the related Ouroboros thesis series.\n\n"
+        for row in self.review["artifacts"]:
+            with self.subTest(card=row["card"]["path"]):
+                data = (self.root / row["card"]["path"]).read_bytes()
+                self.assertEqual(data.count(thesis_tag), 1)
+                self.assertEqual(data.count(note), 1)
+                original = data.replace(thesis_tag, prior_tag).replace(note, b"")
+                self.assertEqual(hashlib.sha256(original).hexdigest(), row["card"]["sha256"])
 
     def test_rehashed_payload_cannot_erase_historical_provenance(self):
         self.edit_proposal(lambda proposal: proposal["historical_provenance_before_correction"].clear())
