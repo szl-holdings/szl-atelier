@@ -8,7 +8,7 @@ tags:
 - dsse
 - in-toto
 - governance
-- doi:10.5281/zenodo.24239896
+- doi:10.5281/zenodo.19944926
 szl-review:
   artifact_class: SOFTWARE_KERNEL
   maturity: SOFTWARE_LIMITED
@@ -84,5 +84,7 @@ Lambda uniqueness remains Conjecture 1, open and advisory. Receipt consistency, 
 The reviewed [LICENSE](https://huggingface.co/SZLHOLDINGS/szl-govsign/blob/13ce04b3b3e490e9bee6453df7f83fdcf0f3b5c9/LICENSE) contains the Apache License 2.0 text, matching the card declaration. This observation does not independently establish rights to every artifact, training-data permission, or downstream-use clearance. Preserve upstream notices and check dependency licenses separately.
 
 ## Citation and verification
+
+The DOI tag identifies the related Ouroboros thesis series.
 
 Cite the exact artifact URL, revision, evidence file, date, and test scope relevant to the claim. Prefer immutable links above over branch links or a live status badge. Report an evidence gap as an evidence gap.

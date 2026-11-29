@@ -8,7 +8,7 @@ tags:
 - provenance
 - receipts
 - ed25519
-- doi:10.5281/zenodo.24239896
+- doi:10.5281/zenodo.19944926
 szl-review:
   artifact_class: SOFTWARE_KERNEL
   maturity: SOFTWARE_LIMITED
@@ -87,5 +87,7 @@ Lambda uniqueness remains Conjecture 1, open and advisory. Receipt consistency, 
 The reviewed [LICENSE](https://huggingface.co/SZLHOLDINGS/szl-invariants/blob/4ba2b95956cb8a836e7c9f5886b3da778c667f1a/LICENSE) contains the Apache License 2.0 text, matching the card declaration. This observation does not independently establish rights to every artifact, training-data permission, or downstream-use clearance. Preserve upstream notices and check dependency licenses separately.
 
 ## Citation and verification
+
+The DOI tag identifies the related Ouroboros thesis series.
 
 Cite the exact artifact URL, revision, evidence file, date, and test scope relevant to the claim. Prefer immutable links above over branch links or a live status badge. Report an evidence gap as an evidence gap.
