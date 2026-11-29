@@ -136,6 +136,10 @@ def validate_review(root=ROOT, manifest_path=DEFAULT_REVIEW, observed_parents=No
     require(len(artifacts) == 6 and {r["repo_id"].split("/")[-1] for r in artifacts} == EXPECTED_SLUGS, "Expected six distinct review artifacts")
     if observed_parents is not None:
         require(set(observed_parents) == {r["repo_id"] for r in artifacts}, "Parent comparison must cover all six artifacts")
+    correction = load_json(Path(root) / "cards/reviews/2026-11-29/citation-correction.json")
+    require(correction["parent_review"] == "cards/reviews/2026-09-30/review.json", "Unexpected parent card review")
+    card_versions = correction["cards"]
+    require(set(card_versions) == {"cards/" + slug + ".md" for slug in EXPECTED_SLUGS}, "Unexpected citation correction scope")
     for row in artifacts:
         slug = row["repo_id"].split("/")[-1]
         require(row["repo_id"] == "SZLHOLDINGS/" + slug, "Unexpected artifact owner")
@@ -156,7 +160,10 @@ def validate_review(root=ROOT, manifest_path=DEFAULT_REVIEW, observed_parents=No
         base = "cards/reviews/2026-09-30/" + slug
         baseline = json.loads(read_bound(root, row["baseline_provenance"], base + ".MODEL_PROVENANCE.baseline.json"))
         proposal = json.loads(read_bound(root, row["proposed_provenance"], base + ".MODEL_PROVENANCE.proposed.json"))
-        card = read_bound(root, row["card"], "cards/" + slug + ".md").decode("utf-8")
+        path = "cards/" + slug + ".md"
+        binding = card_versions[path]
+        require(row["card"] == {"path": path, "sha256": binding["prior_sha256"]}, "Historical card digest mismatch")
+        card = read_bound(root, {"path": path, "sha256": binding["sha256"]}, path).decode("utf-8")
         validate_proposal(baseline, proposal, row)
         validate_card(card, row)
         if observed_parents is not None:

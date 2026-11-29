@@ -1,0 +1,31 @@
+{
+  "parent_review": "cards/reviews/2026-09-30/review.json",
+  "change": "Restore the related Ouroboros thesis series tag from repository history and describe its scope. The September provenance bindings and historical card hashes are retained.",
+  "thesis_series": "https://doi.org/10.5281/zenodo.19944926",
+  "cards": {
+    "cards/szl-blocked.md": {
+      "prior_sha256": "3c30c1b64bbe1bb32f3031c8f2fb20dcaca2249748460a0099de7acebb345a47",
+      "sha256": "88731a28b6a9a59101cfb1a7297ec159061c2132cbf5df0ab9fa96a73051eb61"
+    },
+    "cards/szl-provctl.md": {
+      "prior_sha256": "9cb70ae97469bf33f5b8b1a8c591082fd3074b4b2bc3ff388172c9495463b54c",
+      "sha256": "ef51df3c3416fa2b578140c890a7752a0d43b7d7eef72d614c7cdac025ba6655"
+    },
+    "cards/szl-govsign.md": {
+      "prior_sha256": "0b39a628890d2aad0d2f4da1f191fc4f653f9d984d43af9d2b85627113cac1b9",
+      "sha256": "41aa2e7d303767bdbf51c3a2c03e1138682b8ebef6dcf7d0e2f02179ca03e83b"
+    },
+    "cards/szl-invariants.md": {
+      "prior_sha256": "71a56740d12d4b2d2f6e6c84e8b2f590282ce82396e6ac459a167d39b97b1850",
+      "sha256": "4b81c4481ad384c042762574330cc7060d7770c3387e93684748c6b3de29c928"
+    },
+    "cards/szl-ouroboros.md": {
+      "prior_sha256": "07b6f9be61508ea44d0032ddcc39a127e55723cfa709fbb66b5a049b9fd465a6",
+      "sha256": "9265421187abbdcbc28f72d384d73c3ea9599950280a0aaaf55227758135d0b1"
+    },
+    "cards/szl-formulas.md": {
+      "prior_sha256": "a05b279919dfa376db66e2b6471bd5532274b90a4fbb3f55ad99406b667db9fe",
+      "sha256": "44cf7db6ff65031883e75cefb517d438493bfcad13ec6e582b9e79499ee0ef43"
+    }
+  }
+}
