@@ -1,6 +1,11 @@
+import asyncio
+import json
+
+import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from server import app
+from server import MAX_BODY_BYTES, app, verify_frontier_receipt
 
 client = TestClient(app)
 
@@ -94,3 +99,29 @@ def test_frontier_receipt_retains_finite_json_numbers():
     )
     assert response.status_code == 200
     assert response.json()["verification_status"] == "VERIFIED_STRUCTURE"
+
+
+def test_frontier_receipt_stream_stops_at_limit_without_consuming_tail():
+    class ChunkedRequest:
+        async def stream(self):
+            yield b"x" * MAX_BODY_BYTES
+            yield b"x"
+            raise AssertionError("oversized stream must stop before reading its tail")
+
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(verify_frontier_receipt(ChunkedRequest()))
+    assert exc.value.status_code == 413
+    assert exc.value.detail == "REQUEST_BODY_TOO_LARGE"
+
+
+def test_frontier_receipt_stream_accepts_exact_limit():
+    payload = json.dumps({"status": "MEASURED_LOCAL", "limitations": ["bounded"]}).encode()
+    payload += b" " * (MAX_BODY_BYTES - len(payload))
+
+    class ChunkedRequest:
+        async def stream(self):
+            yield payload[:17]
+            yield payload[17:]
+
+    result = asyncio.run(verify_frontier_receipt(ChunkedRequest()))
+    assert result["verification_status"] == "VERIFIED_STRUCTURE"
