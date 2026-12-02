@@ -254,11 +254,13 @@ def build_info():
 
 @app.post("/api/frontier/verify")
 async def verify_frontier_receipt(request: Request):
-    raw = await request.body()
-    if len(raw) > MAX_BODY_BYTES:
-        raise HTTPException(status_code=413, detail="REQUEST_BODY_TOO_LARGE")
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(chunk) > MAX_BODY_BYTES - len(raw):
+            raise HTTPException(status_code=413, detail="REQUEST_BODY_TOO_LARGE")
+        raw.extend(chunk)
     try:
-        payload = _strict_json(raw)
+        payload = _strict_json(bytes(raw))
     except (UnicodeDecodeError, ValueError):
         raise HTTPException(status_code=400, detail="INVALID_JSON") from None
 
