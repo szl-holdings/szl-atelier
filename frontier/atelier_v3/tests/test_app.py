@@ -62,6 +62,38 @@ def test_malformed_source_revision_file_is_unavailable(monkeypatch, tmp_path) ->
     }
 
 
+def test_conflicting_valid_source_witnesses_fail_closed(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("SOURCE_REVISION", "a" * 40)
+    source_file = tmp_path / "SOURCE_REVISION"
+    source_file.write_text("b" * 40 + "\n", encoding="ascii")
+    monkeypatch.setattr(module, "SOURCE_FILE", source_file)
+    expected = {"state": "UNAVAILABLE", "revision": "UNAVAILABLE", "witness": "CONFLICT"}
+    assert module.source_revision() == expected
+
+    ready = client.get("/readyz")
+    assert ready.status_code == 503
+    assert ready.json()["source"] == expected
+    assert "SOURCE_REVISION" in ready.json()["missing"]
+
+
+def test_matching_valid_source_witnesses_remain_measured(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("SOURCE_REVISION", "A" * 40)
+    source_file = tmp_path / "SOURCE_REVISION"
+    source_file.write_text("a" * 40 + "\n", encoding="ascii")
+    monkeypatch.setattr(module, "SOURCE_FILE", source_file)
+    assert module.source_revision() == {
+        "state": "MEASURED", "revision": "a" * 40, "witness": "environment"
+    }
+
+
+def test_environment_only_development_revision_remains_measured(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("SOURCE_REVISION", "c" * 40)
+    monkeypatch.setattr(module, "SOURCE_FILE", tmp_path / "no-SOURCE_REVISION")
+    assert module.source_revision() == {
+        "state": "MEASURED", "revision": "c" * 40, "witness": "environment"
+    }
+
+
 def test_catalog_is_deterministic_and_source_owned() -> None:
     first = client.get("/api/catalog")
     second = client.get("/api/catalog")
