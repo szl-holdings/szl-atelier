@@ -96,25 +96,28 @@ def receipt(value: Any) -> str:
 
 
 def source_revision() -> dict[str, str]:
-    """Return the exact source identity from env or the immutable package file.
+    """Report a source revision only when valid independent witnesses agree.
 
-    Local development may provide ``SOURCE_REVISION``. The published Docker
-    projection carries ``SOURCE_REVISION`` as a file so the provider runtime
-    can prove source identity without a mutable Space secret or variable.
+    Local development may use SOURCE_REVISION without a package file. Published
+    projections carry the immutable SOURCE_REVISION file. An environment value
+    must not silently override a different valid packaged commit identity.
     """
 
     env_value = os.getenv("SOURCE_REVISION", "").strip().lower()
-    if SOURCE_RE.fullmatch(env_value):
-        return {"state": "MEASURED", "revision": env_value, "witness": "environment"}
-
     try:
         file_value = SOURCE_FILE.read_text(encoding="ascii").strip().lower()
     except (OSError, UnicodeError):
         file_value = ""
-    if SOURCE_RE.fullmatch(file_value):
+
+    env_valid = SOURCE_RE.fullmatch(env_value) is not None
+    file_valid = SOURCE_RE.fullmatch(file_value) is not None
+    if env_valid and file_valid and env_value != file_value:
+        return {"state": "UNAVAILABLE", "revision": "UNAVAILABLE", "witness": "CONFLICT"}
+    if env_valid:
+        return {"state": "MEASURED", "revision": env_value, "witness": "environment"}
+    if file_valid:
         return {"state": "MEASURED", "revision": file_value, "witness": "SOURCE_REVISION"}
     return {"state": "UNAVAILABLE", "revision": "UNAVAILABLE", "witness": "UNAVAILABLE"}
-
 
 def controlled_hashes() -> dict[str, str]:
     hashes: dict[str, str] = {}
