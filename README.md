@@ -54,6 +54,10 @@ YAML `emoji` is Hub metadata, not product chrome. System fonts. No Google Fonts.
 | [a-11-oy.com/atelier](https://a-11-oy.com/atelier) | Product surface |
 | [SZLHOLDINGS/szl-khipu](https://huggingface.co/spaces/SZLHOLDINGS/szl-khipu) | Sibling Gradio hologram |
 
+## Scope and data boundary
+
+The excerpt does not state whether the repository is non-clinical or synthetic-only, and it states no patient-data or PHI policy; these properties are UNKNOWN. The documented scope is a legacy gallery of 40 curated records, GitHub-aligned Python, and browser kernel playgrounds, with a catalog separate from the current public SZLHOLDINGS Hub inventory.
+
 ## Legacy gallery runtime contract
 
 In the root Docker/FastAPI runtime, the gallery frontend and Python backend are served from one origin. `/healthz` proves that the FastAPI process is responding; `/readyz` fails closed unless the catalog and release manifest are present and the expected 40 records load; `/api/build-info` reports hashes for the bytes served by the container. `/api/frontier/verify` validates the structure and scope of browser-generated frontier receipts without pretending that a local measurement is a production deployment or a cryptographic signature.
@@ -63,6 +67,14 @@ Receipt persistence is **NOT CONFIGURED**. Verification requests are not stored.
 ## Run locally
 
 `server.py` serves the gallery files that sit next to it, so run it from a checkout (Python 3.12 or newer):
+
+## What this is NOT
+
+- The root gallery is not the active v3 Space projection; its files are outside the publication contract, which maps nine controlled files from `frontier/atelier_v3`.
+- Receipt persistence is not configured, and verification requests are not stored.
+- `/api/frontier/verify` validates receipt structure and scope; it does not establish that a local measurement is a production deployment or a cryptographic signature.
+- `/healthz` proves only that FastAPI is responding; `/readyz` fails closed unless the catalog and release manifest are present and 40 records load.
+- The Space was not anonymously readable when observed on 2026-11-06: the Hub reported it private and returned HTTP 401, preventing anonymous runtime readback.
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
